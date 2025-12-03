@@ -1,0 +1,154 @@
+{
+  "info": {
+    "_postman_id": "module-07-graphql",
+    "name": "Module 07: GraphQL & Advanced APIs",
+    "description": "# Expert-Level API Testing 🎯\n\nMaster GraphQL, SOAP, and advanced API patterns.\n\n## Learning Objectives\n- GraphQL queries & mutations\n- SOAP/XML testing\n- Websocket testing\n- gRPC concepts\n\n## Duration: 5-6 hours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📚 Lesson 1: GraphQL",
+      "item": [
+        {
+          "name": "1.1 GraphQL Query",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 GRAPHQL TESTING",
+                  "// ============================================",
+                  "",
+                  "pm.test('GraphQL response successful', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('No GraphQL errors', function() {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.errors).to.be.undefined;",
+                  "});",
+                  "",
+                  "pm.test('Has data field', function() {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('data');",
+                  "});",
+                  "",
+                  "pm.test('Countries returned', function() {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.countries).to.be.an('array');",
+                  "    pm.expect(data.countries.length).to.be.greaterThan(0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query GetCountries {\n  countries {\n    code\n    name\n    capital\n    currency\n  }\n}",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "https://countries.trevorblades.com/graphql",
+              "protocol": "https",
+              "host": ["countries", "trevorblades", "com"],
+              "path": ["graphql"]
+            },
+            "description": "# GraphQL Queries\n\n## REST vs GraphQL\n| REST | GraphQL |\n|------|--------|\n| Multiple endpoints | Single endpoint |\n| Fixed response | Request what you need |\n| Over/under fetching | Exact data |\n\n## Query Structure\n```graphql\nquery OperationName {\n  field {\n    subfield\n  }\n}\n```"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 GraphQL with Variables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Got specific country', function() {",
+                  "    const data = pm.response.json().data;",
+                  "    pm.expect(data.country.code).to.equal('US');",
+                  "    pm.expect(data.country.name).to.equal('United States');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query GetCountry($code: ID!) {\n  country(code: $code) {\n    code\n    name\n    native\n    capital\n    currency\n    languages {\n      name\n    }\n  }\n}",
+                "variables": "{\"code\": \"US\"}"
+              }
+            },
+            "url": {
+              "raw": "https://countries.trevorblades.com/graphql",
+              "protocol": "https",
+              "host": ["countries", "trevorblades", "com"],
+              "path": ["graphql"]
+            },
+            "description": "# GraphQL Variables\n\n## Using Variables\n```graphql\nquery GetUser($id: ID!) {\n  user(id: $id) {\n    name\n  }\n}\n```\n\n## Variables Object\n```json\n{\"id\": \"123\"}\n```\n\n## Benefits\n- Reusable queries\n- Type safety\n- Cleaner code"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📚 Lesson 2: API Patterns",
+      "item": [
+        {
+          "name": "2.1 Pagination Testing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Testing paginated APIs",
+                  "",
+                  "pm.test('Returns paginated results', function() {",
+                  "    const posts = pm.response.json();",
+                  "    pm.expect(posts.length).to.equal(10);",
+                  "});",
+                  "",
+                  "pm.test('Check pagination headers', function() {",
+                  "    // Many APIs use Link headers for pagination",
+                  "    const totalCount = pm.response.headers.get('X-Total-Count');",
+                  "    console.log('Total items:', totalCount);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts?_page=1&_limit=10",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts"],
+              "query": [
+                {"key": "_page", "value": "1"},
+                {"key": "_limit", "value": "10"}
+              ]
+            },
+            "description": "# Pagination Testing\n\n## Common Patterns\n1. **Offset**: `?offset=0&limit=10`\n2. **Page**: `?page=1&per_page=10`\n3. **Cursor**: `?cursor=abc123`\n\n## Test Checklist\n- [ ] First page works\n- [ ] Last page works\n- [ ] Invalid page handled\n- [ ] Large page size handled"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

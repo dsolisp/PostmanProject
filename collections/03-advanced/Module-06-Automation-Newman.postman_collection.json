@@ -1,0 +1,150 @@
+{
+  "info": {
+    "_postman_id": "module-06-automation",
+    "name": "Module 06: Automation & CI/CD",
+    "description": "# Automation Mastery 🤖\n\nLearn to run collections automatically and integrate with CI/CD pipelines.\n\n## Learning Objectives\n- Collection Runner\n- Newman CLI\n- CI/CD Integration\n- Test reporting\n\n## Duration: 4-5 hours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📚 Lesson 1: Collection Runner",
+      "item": [
+        {
+          "name": "1.1 Sequential Execution",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 COLLECTION RUNNER BASICS",
+                  "// ============================================",
+                  "",
+                  "// Track test execution",
+                  "let runCount = pm.collectionVariables.get('runCount') || 0;",
+                  "runCount++;",
+                  "pm.collectionVariables.set('runCount', runCount);",
+                  "",
+                  "pm.test('Request executed successfully', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Request number: ' + runCount, function() {",
+                  "    pm.expect(runCount).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "console.log('This is run #' + runCount);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "1"]
+            },
+            "description": "# Collection Runner\n\n## How to Use\n1. Click 'Run' on collection\n2. Select requests to run\n3. Set iterations\n4. Add data file (optional)\n5. Click 'Run Collection'\n\n## Features\n- Run all requests in order\n- Multiple iterations\n- Data-driven testing\n- Delay between requests"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Workflow Control",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 WORKFLOW CONTROL",
+                  "// ============================================",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "// Conditional flow - skip or jump to requests",
+                  "if (response.id === 1) {",
+                  "    console.log('Continuing to next request...');",
+                  "    // postman.setNextRequest('RequestName');",
+                  "}",
+                  "",
+                  "// Stop execution",
+                  "// postman.setNextRequest(null);",
+                  "",
+                  "pm.test('Workflow test passed', function() {",
+                  "    pm.expect(response.id).to.equal(1);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "1"]
+            },
+            "description": "# Workflow Control\n\n## setNextRequest()\nControl execution flow:\n\n```javascript\n// Jump to specific request\npostman.setNextRequest('Request Name');\n\n// Stop execution\npostman.setNextRequest(null);\n```\n\n## Use Cases\n- Conditional branching\n- Error handling\n- Loop constructs"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📚 Lesson 2: Newman CLI",
+      "item": [
+        {
+          "name": "2.1 Newman Compatible Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This request is Newman-compatible!",
+                  "// Run with: newman run collection.json",
+                  "",
+                  "pm.test('Status is 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Has users', function() {",
+                  "    const users = pm.response.json();",
+                  "    pm.expect(users.length).to.be.greaterThan(0);",
+                  "});",
+                  "",
+                  "// Exit codes for CI/CD:",
+                  "// 0 = All tests passed",
+                  "// 1 = Tests failed"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/users",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["users"]
+            },
+            "description": "# Newman CLI\n\n## Installation\n```bash\nnpm install -g newman\n```\n\n## Basic Run\n```bash\nnewman run collection.json\n```\n\n## With Environment\n```bash\nnewman run collection.json -e env.json\n```\n\n## HTML Report\n```bash\nnewman run collection.json -r htmlextra\n```"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "runCount", "value": "0"}
+  ]
+}
+

@@ -1,0 +1,199 @@
+{
+  "info": {
+    "_postman_id": "module-04-variables",
+    "name": "Module 04: Variables & Environments",
+    "description": "# Master Variables & Environments 🔧\n\nLearn to use variables for dynamic, reusable tests.\n\n## Learning Objectives\n- Understand variable scopes\n- Create and use environments\n- Dynamic variables\n- Data-driven testing basics\n\n## Duration: 3-4 hours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📚 Lesson 1: Variable Scopes",
+      "item": [
+        {
+          "name": "1.1 Using Collection Variables",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 VARIABLE SCOPES (Innermost wins)",
+                  "// ============================================",
+                  "// 1. Global    - Available everywhere",
+                  "// 2. Collection - Available in collection",
+                  "// 3. Environment - Switch between envs",
+                  "// 4. Data      - From CSV/JSON files",
+                  "// 5. Local     - Current request only",
+                  "",
+                  "// Setting variables",
+                  "pm.collectionVariables.set('postId', 1);",
+                  "pm.collectionVariables.set('timestamp', Date.now());",
+                  "",
+                  "console.log('Variables set!');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Getting variables in tests",
+                  "const postId = pm.collectionVariables.get('postId');",
+                  "const response = pm.response.json();",
+                  "",
+                  "pm.test('Returned correct post', function() {",
+                  "    pm.expect(response.id).to.equal(postId);",
+                  "});",
+                  "",
+                  "// Store response data for next request",
+                  "pm.collectionVariables.set('lastTitle', response.title);",
+                  "console.log('Saved title:', response.title);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/{{postId}}",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "{{postId}}"]
+            },
+            "description": "# Variable Scopes\n\n## The 5 Scopes\n1. **Global**: `pm.globals.set/get`\n2. **Collection**: `pm.collectionVariables.set/get`\n3. **Environment**: `pm.environment.set/get`\n4. **Data**: From external files\n5. **Local**: `pm.variables.set/get`\n\n## Syntax in URLs/Body\nUse double curly braces: `{{variableName}}`"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Dynamic Variables",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// Postman has built-in dynamic variables!",
+                  "// They generate random data each time",
+                  "",
+                  "// You can also generate in script:",
+                  "const randomNum = Math.floor(Math.random() * 100) + 1;",
+                  "pm.collectionVariables.set('randomPostId', randomNum);",
+                  "",
+                  "console.log('Will fetch post:', randomNum);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Got a valid post', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "    const post = pm.response.json();",
+                  "    pm.expect(post.id).to.be.a('number');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/{{randomPostId}}",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "{{randomPostId}}"]
+            },
+            "description": "# Built-in Dynamic Variables\n\n## Common Dynamic Variables\n- `{{$randomInt}}` - Random integer\n- `{{$randomUUID}}` - UUID\n- `{{$randomEmail}}` - Email\n- `{{$randomFirstName}}` - Name\n- `{{$timestamp}}` - Current timestamp\n\n## 📝 Try using these in the body of a POST request!"
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Chaining Requests",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// This demonstrates request chaining",
+                  "const response = pm.response.json();",
+                  "",
+                  "// Save the user ID from this response",
+                  "pm.collectionVariables.set('userId', response.userId);",
+                  "",
+                  "// The next request will use this to get the user!",
+                  "console.log('Saved userId:', response.userId);",
+                  "console.log('Run next request to see chaining!');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "1"]
+            },
+            "description": "# Request Chaining\n\n## The Pattern\n1. Make Request A\n2. Extract data from response\n3. Store in variable\n4. Use in Request B\n\n## 📝 Exercise\n1. Run this request\n2. Run the next request\n3. See how they connect!"
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Get User from Previous Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const savedUserId = pm.collectionVariables.get('userId');",
+                  "const user = pm.response.json();",
+                  "",
+                  "pm.test('Got the correct user', function() {",
+                  "    pm.expect(user.id).to.equal(savedUserId);",
+                  "});",
+                  "",
+                  "pm.test('User has expected properties', function() {",
+                  "    pm.expect(user).to.have.property('name');",
+                  "    pm.expect(user).to.have.property('email');",
+                  "});",
+                  "",
+                  "console.log('Retrieved user:', user.name);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/users/{{userId}}",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["users", "{{userId}}"]
+            },
+            "description": "# Chained Request\n\nThis request uses the `userId` stored from the previous request.\n\n## Key Learning\nThis pattern is essential for:\n- Testing workflows\n- Authentication flows\n- Multi-step operations"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "postId", "value": "1"},
+    {"key": "userId", "value": ""},
+    {"key": "lastTitle", "value": ""},
+    {"key": "randomPostId", "value": "1"},
+    {"key": "timestamp", "value": ""}
+  ]
+}
+

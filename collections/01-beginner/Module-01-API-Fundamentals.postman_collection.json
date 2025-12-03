@@ -1,0 +1,130 @@
+{
+  "info": {
+    "_postman_id": "module-01-api-fundamentals",
+    "name": "Module 01: API Fundamentals",
+    "description": "# Welcome to API Testing! 🚀\n\nThis module introduces you to the world of APIs. By the end, you'll understand what APIs are, why they matter, and how to make your first API requests.\n\n## Learning Objectives\n- Understand what an API is\n- Learn about REST architecture\n- Make your first GET request\n- Understand request/response cycle\n\n## Prerequisites\n- Postman installed\n- Internet connection\n\n## Duration: 2-3 hours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📚 Lesson 1: What is an API?",
+      "item": [
+        {
+          "name": "1.1 Your First API Call - Hello World",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// 🎓 LESSON: Understanding API Responses",
+                  "// When you make an API call, you receive a response.",
+                  "// Let's verify the response is successful!",
+                  "",
+                  "pm.test('Response status is 200 OK', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has a body', function() {",
+                  "    pm.expect(pm.response.text()).to.not.be.empty;",
+                  "});",
+                  "",
+                  "// 📝 EXERCISE: Check the response body below!",
+                  "console.log('Response received:', pm.response.json());"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// 🎓 PRE-REQUEST SCRIPTS",
+                  "// These run BEFORE the request is sent",
+                  "// Great for setting up variables or logging",
+                  "",
+                  "console.log('📤 Sending your first API request...');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "1"]
+            },
+            "description": "# 🎯 Your First API Request!\n\n## What You'll Learn\nThis is a simple GET request to a public API. It retrieves a single blog post.\n\n## The API\nWe're using JSONPlaceholder - a free fake API for testing.\n\n## What to Observe\n1. **Status Code**: Should be `200 OK`\n2. **Response Body**: JSON data with post information\n3. **Response Time**: How fast the API responds\n\n## 📝 Exercise\n1. Click the **Send** button\n2. Look at the response body\n3. Note the response time\n4. Check the test results tab\n\n## 🤔 Reflection Questions\n- What fields are in the response?\n- What does the status code mean?\n- How long did the request take?"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Understanding HTTP Methods - GET",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// 🎓 LESSON: Array Responses",
+                  "// APIs often return arrays of data",
+                  "",
+                  "pm.test('Response is an array', function() {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an('array');",
+                  "});",
+                  "",
+                  "pm.test('Array has items', function() {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.length).to.be.greaterThan(0);",
+                  "});",
+                  "",
+                  "// 📝 How many posts are returned?",
+                  "const posts = pm.response.json();",
+                  "console.log(`Total posts: ${posts.length}`);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts"]
+            },
+            "description": "# 📚 GET Method Deep Dive\n\n## What is GET?\nGET is used to **retrieve** data from a server. It's read-only and safe.\n\n## Key Characteristics\n- **Safe**: Doesn't modify data\n- **Idempotent**: Multiple calls = same result\n- **Cacheable**: Responses can be cached\n\n## This Request\nRetrieves ALL posts (not just one).\n\n## 📝 Exercise\n1. Send the request\n2. Count how many posts are returned\n3. Compare the URL to the previous request\n\n## 🤔 Questions\n- What's different about getting one vs. all posts?\n- How does the URL change?"
+          },
+          "response": []
+        }
+      ],
+      "description": "Learn what APIs are and why they're essential in modern software development."
+    },
+    {
+      "name": "📚 Lesson 2: REST Architecture",
+      "item": [
+        {
+          "name": "2.1 Understanding Resources",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/users",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["users"]
+            },
+            "description": "# 🏗️ REST Resources\n\n## What is a Resource?\nIn REST, everything is a **resource**. A resource is any data entity:\n- Users\n- Posts\n- Comments\n- Products\n\n## Resource URLs\nEach resource has a unique URL:\n- `/users` - All users\n- `/users/1` - User with ID 1\n- `/posts` - All posts\n\n## 📝 Exercise\n1. Send this request for `/users`\n2. Change URL to `/users/1` and send\n3. Try `/comments`\n\n## Key Concept: URL Design\n- **Collection**: `/users` (plural)\n- **Single Item**: `/users/1` (collection + ID)"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

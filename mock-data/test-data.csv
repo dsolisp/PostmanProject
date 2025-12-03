@@ -1,0 +1,12 @@
+userId,email,name,expectedStatus,testCase
+1,john@example.com,John Doe,200,Valid user lookup
+2,jane@example.com,Jane Smith,200,Valid user lookup
+999,invalid@example.com,Invalid User,404,Non-existent user
+,missing@example.com,Missing ID,400,Missing required field
+-1,negative@example.com,Negative ID,400,Invalid ID format
+abc,string@example.com,String ID,400,Invalid ID type
+1,,John Doe,400,Missing email
+1,invalid-email,John Doe,422,Invalid email format
+1,john@example.com,,200,Optional name field
+1,john@example.com,A,200,Minimum name length
+

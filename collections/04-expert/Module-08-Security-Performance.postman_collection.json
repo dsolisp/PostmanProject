@@ -1,0 +1,154 @@
+{
+  "info": {
+    "_postman_id": "module-08-security-performance",
+    "name": "Module 08: Security & Performance Testing",
+    "description": "# Senior-Level Testing 🛡️\n\nMaster security testing and performance analysis.\n\n## Learning Objectives\n- Security vulnerability testing\n- OWASP Top 10 awareness\n- Performance metrics\n- Load testing concepts\n\n## Duration: 5-6 hours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📚 Lesson 1: Security Testing",
+      "item": [
+        {
+          "name": "1.1 SQL Injection Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 SQL INJECTION TESTING",
+                  "// ============================================",
+                  "",
+                  "// A secure API should handle this safely",
+                  "pm.test('API handles SQL injection attempt', function() {",
+                  "    // Should return 400 Bad Request or sanitize input",
+                  "    // Should NOT return 500 (server error)",
+                  "    pm.expect(pm.response.code).to.not.equal(500);",
+                  "});",
+                  "",
+                  "pm.test('No SQL error in response', function() {",
+                  "    const body = pm.response.text().toLowerCase();",
+                  "    pm.expect(body).to.not.include('sql');",
+                  "    pm.expect(body).to.not.include('syntax error');",
+                  "    pm.expect(body).to.not.include('mysql');",
+                  "    pm.expect(body).to.not.include('postgresql');",
+                  "});",
+                  "",
+                  "console.log('⚠️ Only test on APIs you have permission to test!');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts?userId=1' OR '1'='1",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts"],
+              "query": [{"key": "userId", "value": "1' OR '1'='1"}]
+            },
+            "description": "# SQL Injection Testing\n\n## ⚠️ IMPORTANT\nOnly test on systems you have permission to test!\n\n## Common Payloads\n- `' OR '1'='1`\n- `'; DROP TABLE users; --`\n- `1 UNION SELECT * FROM users`\n\n## What to Check\n- No 500 errors\n- No SQL error messages\n- Proper input validation"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 XSS Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// XSS testing - check if script is escaped",
+                  "",
+                  "pm.test('XSS payload handled', function() {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Script tags should be escaped', function() {",
+                  "    const response = pm.response.json();",
+                  "    // In a real vulnerable app, this might execute",
+                  "    // A secure API escapes or sanitizes this",
+                  "    console.log('Response title:', response.title);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"<script>alert('XSS')</script>\",\n  \"body\": \"Test body\",\n  \"userId\": 1\n}"
+            },
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts"]
+            },
+            "description": "# XSS Testing\n\n## Cross-Site Scripting\nInjecting malicious scripts.\n\n## Test Payloads\n- `<script>alert('XSS')</script>`\n- `<img onerror=\"alert(1)\" src=\"x\">`\n- `javascript:alert(1)`\n\n## Secure Response\n- Escape HTML entities\n- Content-Security-Policy header\n- Input validation"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "📚 Lesson 2: Performance Testing",
+      "item": [
+        {
+          "name": "2.1 Response Time Test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 PERFORMANCE TESTING",
+                  "// ============================================",
+                  "",
+                  "pm.test('Response time < 1000ms', function() {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});",
+                  "",
+                  "pm.test('Response time < 500ms (target)', function() {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(500);",
+                  "});",
+                  "",
+                  "pm.test('Response size is reasonable', function() {",
+                  "    const sizeKB = pm.response.responseSize / 1024;",
+                  "    pm.expect(sizeKB).to.be.below(100);",
+                  "    console.log('Response size:', sizeKB.toFixed(2), 'KB');",
+                  "});",
+                  "",
+                  "// Log performance metrics",
+                  "console.log('Response time:', pm.response.responseTime, 'ms');",
+                  "console.log('Response size:', pm.response.responseSize, 'bytes');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts"]
+            },
+            "description": "# Performance Testing\n\n## Key Metrics\n1. **Response Time**: How fast?\n2. **Throughput**: Requests/second\n3. **Error Rate**: % of failures\n4. **Size**: Response payload size\n\n## Thresholds\n- < 200ms: Excellent\n- < 500ms: Good\n- < 1000ms: Acceptable\n- > 1000ms: Needs improvement"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

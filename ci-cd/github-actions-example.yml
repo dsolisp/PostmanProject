@@ -1,0 +1,128 @@
+# GitHub Actions Workflow for API Testing with Newman
+# Save this file as .github/workflows/api-tests.yml in your repository
+
+name: API Tests
+
+on:
+  # Run on push to main/master
+  push:
+    branches: [main, master]
+  
+  # Run on pull requests
+  pull_request:
+    branches: [main, master]
+  
+  # Allow manual trigger
+  workflow_dispatch:
+  
+  # Scheduled runs (daily at 6 AM UTC)
+  schedule:
+    - cron: '0 6 * * *'
+
+env:
+  NODE_VERSION: '18'
+  NEWMAN_VERSION: '5'
+
+jobs:
+  api-tests:
+    name: Run API Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Checkout code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      
+      # Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+      
+      # Install Newman and reporters
+      - name: Install Newman
+        run: |
+          npm install -g newman
+          npm install -g newman-reporter-htmlextra
+          npm install -g newman-reporter-junitfull
+      
+      # Create reports directory
+      - name: Create Reports Directory
+        run: mkdir -p reports
+      
+      # Run API Tests
+      - name: Run Postman Collection
+        run: |
+          newman run collections/01-beginner/Module-01-API-Fundamentals.postman_collection.json \
+            --reporters cli,htmlextra,junitfull \
+            --reporter-htmlextra-export reports/api-test-report.html \
+            --reporter-junitfull-export reports/junit-results.xml \
+            --suppress-exit-code
+        continue-on-error: true
+      
+      # Upload HTML Report
+      - name: Upload HTML Report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-test-report
+          path: reports/api-test-report.html
+          retention-days: 30
+      
+      # Publish JUnit Results
+      - name: Publish Test Results
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: API Test Results
+          path: reports/junit-results.xml
+          reporter: java-junit
+      
+      # Fail if tests failed
+      - name: Check Test Results
+        run: |
+          if grep -q "failures" reports/junit-results.xml; then
+            echo "Tests failed!"
+            exit 1
+          fi
+
+  # Optional: Run against different environments
+  api-tests-staging:
+    name: Run API Tests (Staging)
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: api-tests
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      
+      - name: Install Newman
+        run: npm install -g newman
+      
+      - name: Run Tests on Staging
+        run: |
+          newman run collections/01-beginner/Module-01-API-Fundamentals.postman_collection.json \
+            --env-var "baseUrl=https://staging-api.example.com"
+
+  # Notify on failure (optional)
+  notify:
+    name: Notify on Failure
+    runs-on: ubuntu-latest
+    needs: [api-tests]
+    if: failure()
+    
+    steps:
+      - name: Send Slack Notification
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          fields: repo,message,commit,author
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
+

@@ -1,0 +1,178 @@
+{
+  "info": {
+    "_postman_id": "module-03-testing-basics",
+    "name": "Module 03: Testing Fundamentals",
+    "description": "# API Testing Deep Dive 🧪\n\nLearn to write comprehensive tests that validate API behavior.\n\n## Learning Objectives\n- Write assertions with pm.test()\n- Validate response structure\n- Check data types and values\n- Use Chai assertion library\n\n## Duration: 4-5 hours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📚 Lesson 1: Assertion Basics",
+      "item": [
+        {
+          "name": "1.1 Status Code Assertions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 LESSON: Status Code Testing",
+                  "// ============================================",
+                  "",
+                  "// Method 1: Exact status code",
+                  "pm.test('Status is exactly 200', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// Method 2: Status code by name",
+                  "pm.test('Status is OK', function() {",
+                  "    pm.response.to.have.status('OK');",
+                  "});",
+                  "",
+                  "// Method 3: Check code range (2xx = success)",
+                  "pm.test('Status is successful (2xx)', function() {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "",
+                  "// Method 4: One of multiple codes",
+                  "pm.test('Status is 200 or 201', function() {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "// 📝 PRACTICE: Add a test for status NOT being 404"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "1"]
+            },
+            "description": "# Status Code Testing 101\n\n## Why Test Status Codes?\n- First indicator of success/failure\n- Different codes mean different things\n- Easy to automate\n\n## Common Status Codes\n| Code | Meaning |\n|------|--------|\n| 200 | OK - Success |\n| 201 | Created |\n| 204 | No Content |\n| 400 | Bad Request |\n| 401 | Unauthorized |\n| 404 | Not Found |\n| 500 | Server Error |"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 Response Body Assertions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 LESSON: Response Body Testing",
+                  "// ============================================",
+                  "",
+                  "const response = pm.response.json();",
+                  "",
+                  "// Check property exists",
+                  "pm.test('Has id property', function() {",
+                  "    pm.expect(response).to.have.property('id');",
+                  "});",
+                  "",
+                  "// Check property value",
+                  "pm.test('ID equals 1', function() {",
+                  "    pm.expect(response.id).to.equal(1);",
+                  "});",
+                  "",
+                  "// Check data type",
+                  "pm.test('Title is a string', function() {",
+                  "    pm.expect(response.title).to.be.a('string');",
+                  "});",
+                  "",
+                  "// Check string contains",
+                  "pm.test('Body contains text', function() {",
+                  "    pm.expect(response.body).to.include('quia');",
+                  "});",
+                  "",
+                  "// Check value is not empty",
+                  "pm.test('Title is not empty', function() {",
+                  "    pm.expect(response.title).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts/1",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts", "1"]
+            },
+            "description": "# Response Body Testing\n\n## The Chai Library\nPostman uses Chai for assertions. Key methods:\n\n- `.to.equal()` - exact match\n- `.to.include()` - contains\n- `.to.be.a()` - type check\n- `.to.have.property()` - exists"
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Array Assertions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// ============================================",
+                  "// 🎓 LESSON: Testing Arrays",
+                  "// ============================================",
+                  "",
+                  "const posts = pm.response.json();",
+                  "",
+                  "// Check it's an array",
+                  "pm.test('Response is array', function() {",
+                  "    pm.expect(posts).to.be.an('array');",
+                  "});",
+                  "",
+                  "// Check array length",
+                  "pm.test('Has 100 posts', function() {",
+                  "    pm.expect(posts).to.have.lengthOf(100);",
+                  "});",
+                  "",
+                  "// Check minimum items",
+                  "pm.test('Has at least 1 post', function() {",
+                  "    pm.expect(posts.length).to.be.at.least(1);",
+                  "});",
+                  "",
+                  "// Check array contains item with property",
+                  "pm.test('Contains post with userId 1', function() {",
+                  "    const hasUser1 = posts.some(p => p.userId === 1);",
+                  "    pm.expect(hasUser1).to.be.true;",
+                  "});",
+                  "",
+                  "// Check all items have property",
+                  "pm.test('All posts have id', function() {",
+                  "    const allHaveId = posts.every(p => p.id !== undefined);",
+                  "    pm.expect(allHaveId).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://jsonplaceholder.typicode.com/posts",
+              "protocol": "https",
+              "host": ["jsonplaceholder", "typicode", "com"],
+              "path": ["posts"]
+            },
+            "description": "# Testing Array Responses\n\n## Common Array Tests\n1. Is it actually an array?\n2. Does it have the expected length?\n3. Do all items have required fields?\n4. Are items in correct order?"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

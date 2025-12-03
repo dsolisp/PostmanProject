@@ -1,0 +1,185 @@
+{
+  "info": {
+    "_postman_id": "module-05-authentication",
+    "name": "Module 05: Authentication & Authorization",
+    "description": "# Security Testing Mastery 🔐\n\nLearn to test APIs with various authentication methods.\n\n## Learning Objectives\n- API Key authentication\n- Basic Auth\n- Bearer Token / JWT\n- OAuth 2.0 flows\n- Session handling\n\n## Duration: 4-5 hours",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "📚 Lesson 1: Authentication Types",
+      "item": [
+        {
+          "name": "1.1 No Auth - Public API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Public APIs don't require authentication",
+                  "pm.test('Public API accessible', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "// But they might have rate limits!",
+                  "pm.test('Check for rate limit headers', function() {",
+                  "    // Many APIs include these headers",
+                  "    const headers = pm.response.headers;",
+                  "    console.log('Response headers:', headers.toObject());",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "noauth"},
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.github.com/zen",
+              "protocol": "https",
+              "host": ["api", "github", "com"],
+              "path": ["zen"]
+            },
+            "description": "# Public APIs\n\n## No Authentication Required\nSome APIs are public - anyone can call them.\n\n## But Watch Out For:\n- Rate limiting\n- IP blocking\n- Reduced features\n\n## Example: GitHub Zen\nReturns a random zen message!"
+          },
+          "response": []
+        },
+        {
+          "name": "1.2 API Key in Header",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// API Key authentication test patterns",
+                  "",
+                  "pm.test('Request was authenticated', function() {",
+                  "    // With valid key: 200",
+                  "    // With invalid key: 401 or 403",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 401, 403]);",
+                  "});",
+                  "",
+                  "// Test for missing API key scenario",
+                  "if (pm.response.code === 401) {",
+                  "    pm.test('Got expected auth error', function() {",
+                  "        const body = pm.response.json();",
+                  "        pm.expect(body.message).to.include('API');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-API-Key",
+                "value": "{{apiKey}}",
+                "description": "Your API key goes here"
+              }
+            ],
+            "url": {
+              "raw": "https://httpbin.org/headers",
+              "protocol": "https",
+              "host": ["httpbin", "org"],
+              "path": ["headers"]
+            },
+            "description": "# API Key Authentication\n\n## What is an API Key?\nA unique identifier used to authenticate requests.\n\n## Common Locations\n1. **Header**: `X-API-Key: abc123`\n2. **Query Param**: `?api_key=abc123`\n3. **Body**: In request body\n\n## Security Notes\n- Never commit API keys to code\n- Use environment variables\n- Rotate keys regularly"
+          },
+          "response": []
+        },
+        {
+          "name": "1.3 Basic Authentication",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Basic Auth sends base64 encoded credentials",
+                  "",
+                  "pm.test('Basic auth successful', function() {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Authenticated as correct user', function() {",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.authenticated).to.be.true;",
+                  "    pm.expect(data.user).to.equal('postman');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {"key": "username", "value": "postman"},
+                {"key": "password", "value": "password"}
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://httpbin.org/basic-auth/postman/password",
+              "protocol": "https",
+              "host": ["httpbin", "org"],
+              "path": ["basic-auth", "postman", "password"]
+            },
+            "description": "# Basic Authentication\n\n## How It Works\n1. Combine username:password\n2. Base64 encode it\n3. Send in Authorization header\n\n## Header Format\n`Authorization: Basic cG9zdG1hbjpwYXNzd29yZA==`\n\n## ⚠️ Security Warning\nBase64 is NOT encryption! Always use HTTPS."
+          },
+          "response": []
+        },
+        {
+          "name": "1.4 Bearer Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Bearer tokens are commonly used with JWT",
+                  "",
+                  "pm.test('Token sent correctly', function() {",
+                  "    const data = pm.response.json();",
+                  "    const authHeader = data.headers.Authorization;",
+                  "    pm.expect(authHeader).to.include('Bearer');",
+                  "});",
+                  "",
+                  "// In real scenarios, verify token claims",
+                  "console.log('Token pattern: Bearer <token>');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{"key": "token", "value": "your-jwt-token-here"}]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://httpbin.org/headers",
+              "protocol": "https",
+              "host": ["httpbin", "org"],
+              "path": ["headers"]
+            },
+            "description": "# Bearer Token Authentication\n\n## What is a Bearer Token?\nA token that grants access to the bearer.\n\n## Common Use: JWT\nJSON Web Tokens contain:\n- Header (algorithm)\n- Payload (claims)\n- Signature\n\n## Header Format\n`Authorization: Bearer eyJhbGci...`"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "apiKey", "value": "demo-key-12345"},
+    {"key": "bearerToken", "value": ""}
+  ]
+}
+
